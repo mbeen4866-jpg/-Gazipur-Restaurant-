@@ -1,0 +1,586 @@
+index<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gazipur Restaurant</title>
+    <style>
+        /* Base Reset & Variables */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body { 
+            background: #1e1e1e;
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            overflow: hidden;
+        }
+
+        /* Container Layout based on 1000025546.jpg */
+        .wrapper {
+            position: relative;
+            width: 850px;
+            height: 480px;
+            background: #2a1b0a; /* Dark Elegant Brown */
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            display: flex;
+        }
+
+        /* Multi-page Card Logic */
+        .card {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: none;
+            opacity: 0;
+            transform: translateX(50px);
+            transition: all 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .card.active {
+            display: flex;
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* --- LEFT YELLOW SECTION --- */
+        .left-panel {
+            flex: 1.3;
+            background-color: #ffb400; /* Vibrant Food Yellow/Orange */
+            padding: 40px 50px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Angle Cut from the Image */
+        .left-panel::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: -60px;
+            width: 120px;
+            height: 100%;
+            background: #ffb400;
+            transform: skewX(-14deg);
+            z-index: -1;
+        }
+
+        .brand-title {
+            font-size: 38px;
+            font-weight: 900;
+            color: #1e1e1e;
+            text-transform: uppercase;
+            letter-spacing: -1px;
+            line-height: 1;
+        }
+
+        .brand-title span {
+            color: #ffffff;
+            font-weight: 300;
+            margin-left: 5px;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: #ffffff;
+            font-weight: 600;
+            letter-spacing: 4px;
+            margin-top: 5px;
+            margin-bottom: 25px;
+            position: relative;
+            display: inline-block;
+        }
+
+        .subtitle::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 50px;
+            height: 3px;
+            background: #1e1e1e;
+        }
+
+        /* Content Text */
+        .item-title {
+            font-size: 26px;
+            color: #1e1e1e;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .description {
+            color: #443212;
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        /* CSS CSS-based Highlights Grid (No Images) */
+        .features-grid {
+            margin-top: 10px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .feature-box {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #1e1e1e;
+            border-left: 3px solid #1e1e1e;
+        }
+
+        /* Price Tag */
+        .price-badge {
+            font-size: 24px;
+            font-weight: 800;
+            color: #ffffff;
+            background: #1e1e1e;
+            padding: 8px 20px;
+            border-radius: 30px;
+            display: inline-block;
+            align-self: flex-start;
+            margin-top: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        /* Elegant Navigation Buttons */
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: auto;
+        }
+
+        .nav-btn {
+            background: #1e1e1e;
+            color: #ffb400;
+            border: none;
+            padding: 12px 25px;
+            font-size: 14px;
+            font-weight: 700;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+        }
+
+        .nav-btn:hover {
+            background: #ffffff;
+            color: #1e1e1e;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .nav-btn.prev-style {
+            background: transparent;
+            border: 2px solid #1e1e1e;
+            color: #1e1e1e;
+        }
+        
+        .nav-btn.prev-style:hover {
+            background: #1e1e1e;
+            color: #ffb400;
+        }
+
+        /* --- RIGHT DARK SECTION --- */
+        .right-panel {
+            flex: 1;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: flex-end;
+            padding: 40px;
+            z-index: 1;
+        }
+
+        /* CSS Logo Area from image 1000025546.jpg */
+        .logo-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #ffb400;
+        }
+
+        .chef-hat {
+            width: 45px;
+            height: 35px;
+            background: #ffb400;
+            border-radius: 10px 10px 0 0;
+            position: relative;
+        }
+        .chef-hat::before {
+            content: '';
+            position: absolute;
+            top: -10px; left: 5px;
+            width: 35px; height: 25px;
+            background: #ffb400;
+            border-radius: 50%;
+        }
+
+        .logo-text {
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            margin-top: 5px;
+        }
+
+        /* Floating Interactive Center Plate Graphic */
+        .graphic-container {
+            position: absolute;
+            left: -30px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 220px;
+            height: 220px;
+            z-index: 5;
+        }
+
+        .css-plate {
+            width: 100%;
+            height: 100%;
+            background: #ffffff;
+            border-radius: 50%;
+            border: 10px solid #ffb400;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            animation: float 4s ease-in-out infinite;
+        }
+
+        /* CSS Food Artwork Inside Plate */
+        .food-art {
+            width: 75%;
+            height: 75%;
+            background: #4caf50; /* Green Salad Base */
+            border-radius: 50%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .food-art::before {
+            content: '';
+            position: absolute;
+            width: 40px; height: 40px;
+            background: #e74c3c; /* Tomato toppings */
+            border-radius: 50%;
+            top: 20px; left: 30px;
+            box-shadow: 60px 50px 0 #e74c3c, 20px 70px 0 #f1c40f;
+        }
+
+        /* Right Side Background Shape */
+        .bg-pattern {
+            position: absolute;
+            right: -50px;
+            bottom: -50px;
+            width: 300px;
+            height: 300px;
+            background: rgba(255, 180, 0, 0.04);
+            border-radius: 50%;
+        }
+
+        /* Keyframe Animations */
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(5deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+
+        /* Thanks Page Specifics */
+        .thanks-heading {
+            font-size: 32px;
+            color: #1e1e1e;
+            font-weight: 800;
+        }
+        .visit-again {
+            font-size: 20px;
+            color: #ffffff;
+            background: #1e1e1e;
+            padding: 5px 15px;
+            border-radius: 5px;
+            display: inline-block;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="wrapper">
+
+        <!-- PAGE 1: RESTAURANT DETAILS -->
+        <div class="card active" id="p1">
+            <div class="left-panel">
+                <h1 class="brand-title">Gazipur<span>Restaurant</span></h1>
+                <p class="subtitle">WELCOME INFO</p>
+                
+                <h2 class="item-title">Premium Dining Experience</h2>
+                <p class="description">Welcome to Gazipur Restaurant! We craft incredible culinary experiences with high-quality ingredients, pure hygiene, and delightful tastes designed to satisfy your food cravings.</p>
+                
+                <div class="features-grid">
+                    <div class="feature-box">✓ 100% Fresh & Halal</div>
+                    <div class="feature-box">✓ Super Hygienic Kitchen</div>
+                    <div class="feature-box">✓ Top Hospitality Service</div>
+                    <div class="feature-box">✓ Cozy Family Zone</div>
+                </div>
+
+                <div class="btn-group">
+                    <button class="nav-btn" onclick="nextPage(2)">Explore Menu &raquo;</button>
+                </div>
+            </div>
+            <div class="right-panel">
+                <div class="logo-box">
+                    <div class="chef-hat"></div>
+                    <div class="logo-text">GZ RESTRO</div>
+                </div>
+                <div class="graphic-container">
+                    <div class="css-plate"><div class="food-art"></div></div>
+                </div>
+                <div class="bg-pattern"></div>
+            </div>
+        </div>
+
+        <!-- PAGE 2: BURGER -->
+        <div class="card" id="p2">
+            <div class="left-panel">
+                <h1 class="brand-title">Gazipur<span>Restaurant</span></h1>
+                <p class="subtitle">OUR MENU</p>
+                
+                <h2 class="item-title">Delicious Burger</h2>
+                <p class="description">Juicy, flame-grilled premium meat patty layered with melted cheese, fresh crisp lettuce, and our signature secret sauce inside toasted buns.</p>
+                
+                <div class="price-badge">120 TK</div>
+
+                <div class="btn-group">
+                    <button class="nav-btn prev-style" onclick="prevPage(1)">&laquo; Prev</button>
+                    <button class="nav-btn" onclick="nextPage(3)">Next &raquo;</button>
+                </div>
+            </div>
+            <div class="right-panel">
+                <div class="logo-box"><div class="chef-hat"></div><div class="logo-text">GZ RESTRO</div></div>
+                <div class="graphic-container">
+                    <div class="css-plate"><div class="food-art"></div></div>
+                </div>
+                <div class="bg-pattern"></div>
+            </div>
+        </div>
+
+        <!-- PAGE 3: PIZZA -->
+        <div class="card" id="p3">
+            <div class="left-panel">
+                <h1 class="brand-title">Gazipur<span>Restaurant</span></h1>
+                <p class="subtitle">OUR MENU</p>
+                
+                <h2 class="item-title">Cheesy Pizza (12")</h2>
+                <p class="description">Perfectly baked hand-tossed Italian crust smothered in rich tomato basil sauce and loaded with premium gooey mozzarella cheese toppings.</p>
+                
+                <div class="price-badge">220 TK</div>
+
+                <div class="btn-group">
+                    <button class="nav-btn prev-style" onclick="prevPage(2)">&laquo; Prev</button>
+                    <button class="nav-btn" onclick="nextPage(4)">Next &raquo;</button>
+                </div>
+            </div>
+            <div class="right-panel">
+                <div class="logo-box"><div class="chef-hat"></div><div class="logo-text">GZ RESTRO</div></div>
+                <div class="graphic-container">
+                    <div class="css-plate"><div class="food-art"></div></div>
+                </div>
+                <div class="bg-pattern"></div>
+            </div>
+        </div>
+
+        <!-- PAGE 4: MOMO -->
+        <div class="card" id="p4">
+            <div class="left-panel">
+                <h1 class="brand-title">Gazipur<span>Restaurant</span></h1>
+                <p class="subtitle">OUR MENU</p>
+                
+                <h2 class="item-title">Steamed Momo (1 Plate)</h2>
+                <p class="description">Incredibly authentic, soft, and juicy steamed dumplings stuffed with finely minced seasoned meat, paired with spicy hot dipping chutney.</p>
+                
+                <div class="price-badge">350 TK</div>
+
+                <div class="btn-group">
+                    <button class="nav-btn prev-style" onclick="prevPage(3)">&laquo; Prev</button>
+                    <button class="nav-btn" onclick="nextPage(5)">Next &raquo;</button>
+                </div>
+            </div>
+            <div class="right-panel">
+                <div class="logo-box"><div class="chef-hat"></div><div class="logo-text">GZ RESTRO</div></div>
+                <div class="graphic-container">
+                    <div class="css-plate"><div class="food-art"></div></div>
+                </div>
+                <div class="bg-pattern"></div>
+            </div>
+        </div>
+
+        <!-- PAGE 5: GRILL CHICKEN -->
+        <div class="card" id="p5">
+            <div class="left-panel">
+                <h1 class="brand-title">Gazipur<span>Restaurant</span></h1>
+                <p class="subtitle">OUR MENU</p>
+                
+                <h2 class="item-title">Grill Chicken (Half)</h2>
+                <p class="description">Tender and highly aromatic chicken marinated overnight in an exotic blend of spices, charcoal-grilled to smokey perfection.</p>
+                
+                <div class="price-badge">320 TK</div>
+
+                <div class="btn-group">
+                    <button class="nav-btn prev-style" onclick="prevPage(4)">&laquo; Prev</button>
+                    <button class="nav-btn" onclick="nextPage(6)">Next &raquo;</button>
+                </div>
+            </div>
+            <div class="right-panel">
+                <div class="logo-box"><div class="chef-hat"></div><div class="logo-text">GZ RESTRO</div></div>
+                <div class="graphic-container">
+                    <div class="css-plate"><div class="food-art"></div></div>
+                </div>
+                <div class="bg-pattern"></div>
+            </div>
+        </div>
+
+        <!-- PAGE 6: TEHERI -->
+        <div class="card" id="p6">
+            <div class="left-panel">
+                <h1 class="brand-title">Gazipur<span>Restaurant</span></h1>
+                <p class="subtitle">OUR MENU</p>
+                
+                <h2 class="item-title">Old Dhaka Teheri (Half)</h2>
+                <p class="description">Traditional highly aromatic Chinigura rice slow-cooked in pure premium mustard oil with incredibly tender, spiced beef chunks.</p>
+                
+                <div class="price-badge">150 TK</div>
+
+                <div class="btn-group">
+                    <button class="nav-btn prev-style" onclick="prevPage(5)">&laquo; Prev</button>
+                    <button class="nav-btn" onclick="nextPage(7)">Next &raquo;</button>
+                </div>
+            </div>
+            <div class="right-panel">
+                <div class="logo-box"><div class="chef-hat"></div><div class="logo-text">GZ RESTRO</div></div>
+                <div class="graphic-container">
+                    <div class="css-plate"><div class="food-art"></div></div>
+                </div>
+                <div class="bg-pattern"></div>
+            </div>
+        </div>
+
+        <!-- PAGE 7: BEEF KHICHURI -->
+        <div class="card" id="p7">
+            <div class="left-panel">
+                <h1 class="brand-title">Gazipur<span>Restaurant</span></h1>
+                <p class="subtitle">OUR MENU</p>
+                
+                <h2 class="item-title">Beef Khichuri (Half)</h2>
+                <p class="description">Rich, wholesome, and traditional Bhuna Khichuri cooked with high-quality lentils, rice, and delicious slow-cooked beef gravy gravy items.</p>
+                
+                <div class="price-badge">330 TK</div>
+
+                <div class="btn-group">
+                    <button class="nav-btn prev-style" onclick="prevPage(6)">&laquo; Prev</button>
+                    <button class="nav-btn" onclick="nextPage(8)">Next &raquo;</button>
+                </div>
+            </div>
+            <div class="right-panel">
+                <div class="logo-box"><div class="chef-hat"></div><div class="logo-text">GZ RESTRO</div></div>
+                <div class="graphic-container">
+                    <div class="css-plate"><div class="food-art"></div></div>
+                </div>
+                <div class="bg-pattern"></div>
+            </div>
+        </div>
+
+        <!-- PAGE 8: THANKS PAGE -->
+        <div class="card" id="p8">
+            <div class="left-panel">
+                <h1 class="brand-title">Gazipur<span>Restaurant</span></h1>
+                <p class="subtitle">EXIT</p>
+                
+                <h2 class="thanks-heading">Thanks For Your Visit!</h2>
+                <p class="description">We sincerely appreciate your valuable time spent browsing our digital menu card. It was an honor showcasing our top delicious items to you.</p>
+                
+                <div class="visit-again">Please Visit Us Again Soon!</div>
+
+                <div class="btn-group">
+                    <button class="nav-btn prev-style" onclick="prevPage(7)">&laquo; Prev</button>
+                    <button class="nav-btn" onclick="nextPage(1)">Back To Start</button>
+                </div>
+            </div>
+            <div class="right-panel">
+                <div class="logo-box"><div class="chef-hat"></div><div class="logo-text">GZ RESTRO</div></div>
+                <div class="graphic-container">
+                    <div class="css-plate"><div class="food-art"></div></div>
+                </div>
+                <div class="bg-pattern"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Smooth sliding animation functions
+        function nextPage(pageNum) {
+            const currentActive = document.querySelector('.card.active');
+            const nextTarget = document.getElementById(`p${pageNum}`);
+            
+            if(currentActive && nextTarget) {
+                // Outbound slide animation setup
+                currentActive.style.transform = "translateX(-50px)";
+                currentActive.style.opacity = "0";
+                
+                setTimeout(() => {
+                    currentActive.classList.remove('active');
+                    
+                    // Inbound setup
+                    nextTarget.style.transform = "translateX(50px)";
+                    nextTarget.classList.add('active');
+                    
+                    // Trigger actual visual animation
+                    setTimeout(() => {
+                        nextTarget.style.transform = "translateX(0)";
+                        nextTarget.style.opacity = "1";
+                    }, 50);
+                }, 400);
+            }
+        }
+
+        function prevPage(pageNum) {
+            const currentActive = document.querySelector('.card.active');
+            const prevTarget = document.getElementById(`p${pageNum}`);
+            
+            if(currentActive && prevTarget) {
+                currentActive.style.transform = "translateX(50px)";
+                currentActive.style.opacity = "0";
+                
+                setTimeout(() => {
+                    currentActive.classList.remove('active');
+                    
+                    prevTarget.style.transform = "translateX(-50px)";
+                    prevTarget.classList.add('active');
+                    
+                    setTimeout(() => {
+                        prevTarget.style.transform = "translateX(0)";
+                        prevTarget.style.opacity = "1";
+                    }, 50);
+                }, 400);
+            }
+        }
+    </script>
+</body>
+</html>
